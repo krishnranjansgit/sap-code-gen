@@ -301,7 +301,7 @@ reference data with Sources. Shared mode restricts retrieval to exact allowlists
 | Chunking | At most 600 characters, 80 characters overlap |
 | Embedding | `gemini-embedding-001` via the OpenAI-compatible endpoint; an offline hashing embedder is used only in unit tests |
 | Search | Cosine similarity, top 3, relevance floor 0.6 (returns nothing rather than a weak match) |
-| Vector store | In-memory; an optional Chroma backend is implemented but was **not run** in the build environment |
+| Vector store | In-memory cosine store, plus a persistent Chroma collection (`abap_cloud_kb`, cosine space, chromadb 1.5.9) run live on 5 December 2026 with the same embedder: Hit@3 5/5 and abstain 1/1, identical to the in-memory store (`evidence/retrieval_chroma_openai-compat.md`, `python3 -m capstone.chroma_eval --embedder openai-compat`) |
 | Missing information | The prompt says: no reference found, do not invent APIs, list open questions |
 
 ### 6.3 Relevance evaluation (live, 5 December 2026)
@@ -694,7 +694,7 @@ One test also read a Streamlit internal attribute removed in newer versions and 
 - **Scoring corrections** were made after the first live results (Section 5.4) and applied to saved outputs.
 - **Retrieval alone** showed no measurable gain in the single-run comparison; the demonstrated improvement
   is the combined fix. The relevance floor was calibrated on the same six queries.
-- **Chroma** support is implemented but was not executed.
+- **Chroma** was run for the six-query relevance evaluation only; it matched the in-memory store, so it adds persistence, not better retrieval. The agent and harness use the in-memory store.
 - **Tool selection is rule-based**, not model-driven.
 - **Generated code is unverified.** Syntax, ATC, unit-test and activation status are always pending; the live
   run produced a class with a non-existent interface name.
@@ -734,7 +734,7 @@ a ticket with and without the agent, which has not been done.
 | ID | Action | Status |
 |---|---|---|
 | R1 | Template baseline script and logged runs | Done |
-| R2 | Embeddings and retrieval over ABAP Cloud notes with with/without comparison | Done (six-query evaluation; Chroma not run) |
+| R2 | Embeddings and retrieval over ABAP Cloud notes with with/without comparison | Done (six-query evaluation; run in memory and through Chroma) |
 | R3 | Model-driven tool selection with call budget and loop guard | Partial: rule-based router with budget and loop guard |
 | R4 | Persistent feedback store and prompt rules with before/after | Done (single rule, three runs) |
 | R5 | Privacy-safe latency and error logging with summary | Done in the package |
@@ -790,7 +790,7 @@ CAPSTONE_RUN.md                          Commands to reproduce every result
 capstone/                                Evidence package
   baseline.py  safety.py  telemetry.py  rag.py  tools.py  memory.py  feedback.py
   agent.py  llm.py  variants.py  testset.py
-  eval_harness.py  demo_run.py  failure_case.py
+  eval_harness.py  demo_run.py  failure_case.py  chroma_eval.py
   kb/                                    Nine knowledge-base notes
   tests/test_capstone.py                 22 tests
 docs/CAPSTONE_DOCUMENTATION.md           This document

@@ -35,5 +35,5 @@ python3 -m capstone.eval_harness --llm live --rescore         # re-score saved o
 | 9 Safety + evaluation | `capstone/safety.py`, `capstone/testset.py` |
 
 Notes: the `hash` embedder is lexical and offline; use `--embedder openai-compat` for semantic
-embeddings. The Chroma backend is implemented but was not executed in the build sandbox.
+embeddings. The Chroma backend was run live (`python3 -m capstone.chroma_eval --embedder openai-compat`, output in `evidence/retrieval_chroma_openai-compat.md`).
 Variant C is B + developer role focus + an explicit safety protocol.
