@@ -1,0 +1,2 @@
+# Optional, for Chroma-backed retrieval (capstone/rag.py use_chroma=True)
+chromadb>=0.5

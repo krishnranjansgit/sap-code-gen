@@ -1,0 +1,51 @@
+test_anthropic_provider_and_truncated_output (test_demo_backend.BackendTests.test_anthropic_provider_and_truncated_output) ... ok
+test_azure_provider_uses_explicit_resource (test_demo_backend.BackendTests.test_azure_provider_uses_explicit_resource) ... ok
+test_connector_launcher_preserves_local_pin_and_container_install (test_demo_backend.BackendTests.test_connector_launcher_preserves_local_pin_and_container_install) ... ok
+test_context_uses_discovered_schema_and_follows_design (test_demo_backend.BackendTests.test_context_uses_discovered_schema_and_follows_design) ... ok
+test_credentials_are_connector_specific (test_demo_backend.BackendTests.test_credentials_are_connector_specific) ... ok
+test_google_provider_keeps_prompts_and_uses_explicit_endpoint (test_demo_backend.BackendTests.test_google_provider_keeps_prompts_and_uses_explicit_endpoint) ... ok
+test_google_rate_limit_error_is_sanitized (test_demo_backend.BackendTests.test_google_rate_limit_error_is_sanitized) ... ok
+test_llm_independent_and_errors_are_sanitized (test_demo_backend.BackendTests.test_llm_independent_and_errors_are_sanitized) ... ok
+test_openai_reply_keeps_history_not_credentials (test_demo_backend.BackendTests.test_openai_reply_keeps_history_not_credentials) ... ok
+test_publish_exposes_one_write_tool_and_no_model_credentials (test_demo_backend.BackendTests.test_publish_exposes_one_write_tool_and_no_model_credentials) ... ok
+test_publish_requires_explicit_separate_destination (test_demo_backend.BackendTests.test_publish_requires_explicit_separate_destination) ... ok
+test_tool_error_payload_is_not_design_context (test_demo_backend.BackendTests.test_tool_error_payload_is_not_design_context) ... ok
+test_trusted_urls_and_pages (test_demo_backend.BackendTests.test_trusted_urls_and_pages) ... ok
+test_workflow_prompt_is_separate_from_retrieved_content (test_demo_backend.BackendTests.test_workflow_prompt_is_separate_from_retrieved_content) ... ok
+test_old_published_comments_cannot_overflow_context (test_demo_backend.ContextSizeTests.test_old_published_comments_cannot_overflow_context) ... ok
+test_connection_preview_is_readable_and_initial_refinement_creates_spec (test_demo_backend.DemoUITests.test_connection_preview_is_readable_and_initial_refinement_creates_spec) ... 2026-12-05 21:25:28.205 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_disabled_generation_explains_invalid_wiki_url (test_demo_backend.DemoUITests.test_disabled_generation_explains_invalid_wiki_url) ... 2026-12-05 21:25:28.496 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_disabled_generation_explains_missing_model (test_demo_backend.DemoUITests.test_disabled_generation_explains_missing_model) ... 2026-12-05 21:25:28.623 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_failure_does_not_commit_and_clear_masks_tokens (test_demo_backend.DemoUITests.test_failure_does_not_commit_and_clear_masks_tokens) ... 2026-12-05 21:25:28.773 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_generation_refinement_and_reset (test_demo_backend.DemoUITests.test_generation_refinement_and_reset) ... 2026-12-05 21:25:28.928 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_google_settings_enable_refinement_and_invalidate_approval (test_demo_backend.DemoUITests.test_google_settings_enable_refinement_and_invalidate_approval) ... 2026-12-05 21:25:29.295 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-05 21:25:29.464 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_pasted_requirement_needs_only_llm_and_sessions_are_isolated (test_demo_backend.DemoUITests.test_pasted_requirement_needs_only_llm_and_sessions_are_isolated) ... 2026-12-05 21:25:29.588 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-05 21:25:29.695 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_publish_confirmation_is_invalidated_by_destination_change (test_demo_backend.DemoUITests.test_publish_confirmation_is_invalidated_by_destination_change) ... 2026-12-05 21:25:29.977 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_sap_connection_controls_are_absent (test_demo_backend.DemoUITests.test_sap_connection_controls_are_absent) ... 2026-12-05 21:25:30.256 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_shared_mode_needs_no_visitor_credentials_and_keeps_sessions_separate (test_demo_backend.DemoUITests.test_shared_mode_needs_no_visitor_credentials_and_keeps_sessions_separate) ... 2026-12-05 21:25:30.364 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-05 21:25:30.441 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_codegen_includes_shared_security_and_reference_persona (test_demo_backend.PromptTests.test_codegen_includes_shared_security_and_reference_persona) ... ok
+test_requirements_include_shared_security_and_reference_persona (test_demo_backend.PromptTests.test_requirements_include_shared_security_and_reference_persona) ... ok
+test_shared_approved_ticket_and_linked_page_can_be_read (test_demo_backend.SharedBackendTests.test_shared_approved_ticket_and_linked_page_can_be_read) ... ok
+test_shared_limit_is_global_and_expires (test_demo_backend.SharedBackendTests.test_shared_limit_is_global_and_expires) ... ok
+test_shared_publishing_is_blocked_in_backend (test_demo_backend.SharedBackendTests.test_shared_publishing_is_blocked_in_backend) ... ok
+test_shared_reads_fail_closed_before_connector_launch (test_demo_backend.SharedBackendTests.test_shared_reads_fail_closed_before_connector_launch) ... ok
+test_shared_settings_ignore_visitor_credentials (test_demo_backend.SharedBackendTests.test_shared_settings_ignore_visitor_credentials) ... ok
+test_shared_unapproved_linked_page_is_not_fetched (test_demo_backend.SharedBackendTests.test_shared_unapproved_linked_page_is_not_fetched) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 3.321s
+
+OK

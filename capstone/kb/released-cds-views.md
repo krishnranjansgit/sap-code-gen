@@ -1,0 +1,2 @@
+# Reading sales data in ABAP Cloud
+In ABAP Cloud (Clean Core), do not read classic tables such as VBAK or VBAP directly. Use released CDS view entities for sales order header and item data, for example I_SalesOrder and I_SalesOrderItem. Always confirm the release state (C1 contract) in ADT for your target system before relying on a view. If a released view cannot be confirmed, mark the API as unverified in the notes.

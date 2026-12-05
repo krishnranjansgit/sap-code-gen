@@ -3,6 +3,216 @@
 External Jira Cloud / Confluence requirements refinement and SAP ABAP
 Cloud code generation, with separate requirement and code conversations.
 
+## Hosting decision and status
+
+The planned hosted experience uses **Streamlit Community Cloud**, following
+QBV's Streamlit UI hosting approach. QBV's Cloud Run embedding service is a
+separate backend; it is not needed for this application. Community Cloud runs
+the Python app from GitHub, not this repository's Docker image.
+
+This is a deployment plan, not a completed deployment. No Community Cloud app
+or shareable URL has been created or verified. Do not create a Google Cloud
+project, link billing, or deploy Cloud Run for this plan. Docker remains an
+optional local/self-hosted alternative.
+
+Community Cloud hosting is free, subject to its current resource and sharing
+limits. This does **not** make model APIs or Atlassian subscriptions free.
+For the strict no-billing goal, use an API project/model with a verified free
+tier and no paid billing enabled; stop if the provider requires paid access.
+Do not automatically upgrade tiers or switch to a paid model when quota runs
+out. Verify provider terms and quotas in the provider console before launch.
+
+## Community Cloud deployment plan
+
+### 1. Confirm access and prerequisites
+
+- Use the repository [krishnranjansgit/sap-code-gen](https://github.com/krishnranjansgit/sap-code-gen),
+   branch `main`, entrypoint `app.py`, and the root `requirements.txt`.
+- Sign in at [Streamlit Community Cloud](https://share.streamlit.io/) with
+   GitHub access to that repository. Switch to the `krishnranjansgit` workspace.
+- Start with **private sharing** and invited viewers. Viewers may need to sign
+   in through Streamlit, but must not supply Jira, Confluence or model API keys.
+- Community Cloud currently allows only one private app at a time. If QBV
+   already occupies that allowance in your account/workspace, resolve the
+   limitation before launch. Do not delete QBV, change its privacy, create an
+   account to bypass limits, or make this app public automatically.
+- Apps deployed from public repositories default to public. Confirm the actual
+   Sharing setting rather than treating repository access as app authorization.
+- Keep only approved public/synthetic requirements in this demonstration.
+   Restrict GitHub collaborator access: developers can manage the app and secrets.
+
+### 2. Launch the model-only workflow first
+
+The first release supports pasted requirements, imported specifications,
+role-based refinement, explicit approval, code generation and downloads.
+It needs no Atlassian connector, SAP connection, database, GPU or separate
+Google Cloud backend. Existing model SDK dependencies are in `requirements.txt`.
+
+Before deployment, run:
+
+```sh
+python3 -m unittest test_demo_backend -v
+git diff --check
+git status --short
+git ls-files -- .env '*/.env' .streamlit/secrets.toml
+```
+
+The last command must not list actual credential files. Review intended changes
+before committing/pushing; do not force-add ignored files. Local mocks passing
+does not establish cloud startup, network access or live model compatibility.
+
+### 3. Configure Community Cloud secrets
+
+Use **Advanced settings > Secrets** during deployment and **App settings >
+Secrets** afterward. Enter real credentials directly in that console, never in
+chat, GitHub, Docker build arguments, screenshots or application logs.
+The following is a placeholder template, not usable credentials:
+
+```toml
+SAP_CODEGEN_SHARED_MODE = "true"
+SAP_CODEGEN_LLM_PROVIDER = "Google Gemini"
+SAP_CODEGEN_LLM_MODEL = "YOUR_ENABLED_FREE_TIER_MODEL"
+SAP_CODEGEN_LLM_API_KEY = "REPLACE_ONLY_IN_STREAMLIT_SECRET_SETTINGS"
+SAP_CODEGEN_REQUESTS_PER_HOUR = "15"
+SAP_CODEGEN_ALLOWED_TICKETS = ""
+SAP_CODEGEN_ALLOWED_PAGES = ""
+ARTIFACT_DIR = "/tmp/sap-artifacts"
+```
+
+Keep these values as **root-level TOML strings**, without a `[section]` header.
+Streamlit exposes root-level secrets as environment variables, which the
+existing shared-mode backend reads. Sections are not exported that way. Shared
+mode ignores visitor-supplied connection settings, hides credential fields,
+and blocks publishing in the UI and backend. No legacy `.env` is read.
+
+Other supported provider names are `Anthropic`, `OpenAI`, and `Azure OpenAI`;
+Azure also needs root-level `SAP_CODEGEN_LLM_ENDPOINT`. Provider support is not
+a promise of free API access. Use a model actually available to your API key;
+a ChatGPT/web subscription or an example model name does not grant API quota.
+
+For the initial deployment, omit the API key until private sharing is confirmed.
+Set the shared-mode flag immediately so the unconfigured app does not request
+visitor credentials. After access is restricted, add the owner key and select
+the verified model. A missing server key should leave generation unavailable.
+
+### 4. Deploy and restrict sharing
+
+1. In Community Cloud, select **Create app**, then the existing GitHub app.
+2. Enter `krishnranjansgit/sap-code-gen`, `main`, and `app.py`.
+3. In **Advanced settings**, select Python **3.13** to match the Docker target
+    and enter the non-sensitive shared-mode settings from the previous step.
+    The existing local tests were run on Python 3.14; validate Python 3.13
+    dependency installation and workflow behavior before treating it as tested.
+4. Deploy and inspect owner-only build/startup logs. Community Cloud installs
+    Python dependencies; it does not execute this project's Dockerfile.
+5. In **App settings > Sharing**, select **Only specific people can view this
+    app** and invite approved email addresses. Resolve the private-app allowance
+    first if this option is unavailable. Do not add an owner API key to a public
+    deployment while private access remains unresolved.
+6. Add the owner API key in Secrets, save, and reboot if the configuration is
+    not picked up. Never log or display secrets to diagnose configuration.
+7. Complete the launch checks below, then record the real `.streamlit.app` URL
+    here and send it only to invited viewers. Localhost is not a shared URL.
+
+Public sharing is a separate, explicit owner decision, not part of this initial
+plan. Public visitors can consume owner quota and view every approved source.
+The app has no application-level login or per-user spending limit; Streamlit
+private sharing is the access boundary for this release.
+
+### 5. Enable Jira/Confluence only after connector validation
+
+This phase is **pending**, not cloud-ready by assumption. The current launcher
+needs `uvx` or `MCP_ATLASSIAN_EXECUTABLE`. Root requirements do not install `uv`
+or `mcp-atlassian`; Community Cloud does not inherit Docker's preinstalled
+connector. The model-only release avoids this dependency.
+
+Before enabling ticket retrieval, explicitly install and verify the pinned
+`mcp-atlassian==0.24.6` connector in the Community Cloud environment. Plan either
+installed-executable discovery in the launcher or an explicitly verified
+`MCP_ATLASSIAN_EXECUTABLE` path. Do not invent an executable path or assume
+Community Cloud provides `uvx`. Add regression tests for the selected launcher
+and smoke-test a real read-only subprocess on the hosted runtime. Review cloud
+memory, startup time and network requirements before adding dependencies.
+
+Only after that check succeeds, merge these root-level strings into Secrets.
+Replace existing allowlist entries rather than duplicating TOML keys:
+
+```toml
+SAP_CODEGEN_JIRA_URL = "https://your-demo-site.atlassian.net"
+SAP_CODEGEN_JIRA_EMAIL = "demo-account@example.com"
+SAP_CODEGEN_JIRA_API_TOKEN = "REPLACE_ONLY_IN_STREAMLIT_SECRET_SETTINGS"
+SAP_CODEGEN_CONFLUENCE_URL = "https://your-demo-site.atlassian.net/wiki"
+SAP_CODEGEN_CONFLUENCE_EMAIL = "demo-account@example.com"
+SAP_CODEGEN_CONFLUENCE_API_TOKEN = "REPLACE_ONLY_IN_STREAMLIT_SECRET_SETTINGS"
+SAP_CODEGEN_ALLOWED_TICKETS = "KAN-4,KAN-5"
+SAP_CODEGEN_ALLOWED_PAGES = "425985,425986"
+```
+
+Use a dedicated least-privilege demo account. Allowlist exact Jira keys and
+numeric Confluence IDs, not projects, prefixes or whole spaces. Empty lists
+deny access. Unapproved linked pages are not fetched. Approved ticket contents,
+comments and link metadata can be shown to viewers and sent to the model, so
+review the whole ticket, not just its summary. Publishing remains disabled.
+
+### 6. Launch acceptance checks
+
+- Confirm the app starts with the intended Python version and dependencies.
+- Confirm **Shared demo** appears, credential/model widgets are absent, and
+   no owner key appears in rendered content, errors, downloads or logs.
+- Verify an uninvited browser cannot access the private app. Verify an invited
+   viewer can use it without API keys; signing in for access is separate.
+- Paste a synthetic requirement, refine as BSA/QA/developer, edit, approve,
+   finalize, generate, revise and download both the specification and code ZIP.
+- Confirm generation is blocked before approval and approval is invalidated
+   after scope or server connection/allowlist changes.
+- Open two browser sessions and confirm histories and download links are
+   separate. Confirm reset clears only the current session's visible workflow.
+- Confirm publishing controls are absent and backend write attempts are denied.
+- Confirm model errors are sanitized and the hourly limit is enforced across
+   sessions. Use mocks for deliberate quota exhaustion, not billable API calls.
+- For phase 5, verify one approved ticket/page read and rejection of an
+   unapproved ticket, explicit page, and automatically linked page.
+- Verify restart/reconnect behavior and provider quota before sending invites.
+   Record live checks and the deployed URL; do not label pending checks as passed.
+
+### 7. Operate, update and troubleshoot
+
+The hourly model cap is per process, shared by all viewers, and resets on
+restart. It counts failed attempts, does not limit Atlassian retrieval, and
+is not a durable billing cutoff. Keep provider-side free-tier limits and
+private sharing; do not enable paid billing to resolve a quota error.
+
+Community Cloud may throttle resources and hibernates apps after inactivity
+(currently 12 hours). Expect cold starts. Sessions, approvals and local output
+are not durable: download work before leaving. A reboot or redeployment can
+lose them. Reset clears links but does not remove previously written files.
+Monitor output volume and reboot between bounded demo periods as needed.
+Durable storage, retention, audit and stronger quotas are future work, not
+features of this plan.
+
+Use **Manage app** for owner-only logs, Secrets, Sharing and reboot controls.
+If credential fields appear, check the root-level shared-mode string and
+reboot; do not enter owner keys into visitor widgets. If generation is blocked,
+check key/model access and free quota in the provider console. HTTP 429/503
+does not prove a bad key; check quota/capacity and retry later. If reads fail,
+check connector installation, allowlists and read permissions without
+printing tokens. If resource limits are exceeded, reduce workload or disable
+optional retrieval rather than silently moving to paid infrastructure.
+
+Push reviewed code changes to `main` to update the deployed app; dependency
+changes trigger reinstallation. For a regression, restore a reviewed working
+commit through normal Git workflow, or disable the app/remove viewer access.
+Rotate compromised keys in the provider and update Streamlit Secrets. Do not
+delete or change QBV or unrelated Google Cloud resources as part of this rollout.
+
+Official references, checked during planning on 2026-11-22:
+
+- [Deploy an app](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+- [Secrets management](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management)
+- [Root-level secrets and environment variables](https://docs.streamlit.io/develop/concepts/connections/secrets-management)
+- [Private/public sharing and private-app limit](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app)
+- [Resources, updates and hibernation](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)
+
 ## Run locally
 
 Use Python 3.13+ in a virtual environment:
@@ -22,7 +232,8 @@ installs a dedicated connector environment at build time.
 ## Requirements workflow
 
 For a shared link with no visitor API credentials, enable server-managed shared
-mode as described in [DEPLOYMENT.md](DEPLOYMENT.md#shared-link-without-visitor-api-credentials).
+mode using the [Community Cloud plan](#community-cloud-deployment-plan).
+For Docker/Cloud Run instead, see [DEPLOYMENT.md](DEPLOYMENT.md#shared-link-without-visitor-api-credentials).
 The owner configures the model once; credential fields and publishing are hidden.
 Jira/Confluence reads require exact owner-configured allowlists. Personal mode
 below remains the default.
@@ -93,6 +304,9 @@ durable; download your work. Legacy SAP connection, abapGit export and local
 credential-setup utilities have been removed. No `.env` file is required.
 
 ## Docker and Google Cloud
+
+These are alternatives, not the selected free-hosting plan. They do not provide
+a guaranteed no-billing deployment; do not provision them under that constraint.
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for non-root Docker packaging, private
 Cloud Run commands, authenticated external access and WebSocket/session

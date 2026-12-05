@@ -1,0 +1,2 @@
+# ABAP Unit tests
+Put tests in a local test class (CLASS ltc_xxx DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT). Use cl_abap_unit_assert=>assert_equals( act = ... exp = ... ) for checks. Keep code testable by injecting dependencies through constructor parameters or interfaces so test doubles can replace database access. Report unit-test status as pending until the tests have actually been run in the system.

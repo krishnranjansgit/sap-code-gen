@@ -42,3 +42,10 @@ dist/
 # Auto-created by Streamlit itself (symlinks into the local Python install)
 .agents/
 .claude/skills/
+
+# Capstone runtime data
+logs/
+memory/
+results/mock/
+evidence/demo_mock.md
+evidence/*_mock*

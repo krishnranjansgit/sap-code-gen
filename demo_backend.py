@@ -200,6 +200,36 @@ def linked_pages(data, wiki_url: str) -> list[str]:
     return found
 
 
+MAX_COMMENTS = 5
+MAX_COMMENT_CHARS = 3000
+
+
+def _trim_strings(value, limit: int = MAX_COMMENT_CHARS):
+    if isinstance(value, str):
+        return value if len(value) <= limit else value[:limit] + " ...[truncated]"
+    if isinstance(value, list):
+        return [_trim_strings(item, limit) for item in value]
+    if isinstance(value, dict):
+        return {key: _trim_strings(item, limit) for key, item in value.items()}
+    return value
+
+
+def compact_ticket(ticket):
+    """Keep the newest comments only and cap each one, so previously published
+    specifications in the comments cannot push the context over the size limit."""
+    if not isinstance(ticket, dict) or "comments" not in ticket:
+        return ticket
+    comments = ticket["comments"]
+    if isinstance(comments, list):
+        dropped = max(0, len(comments) - MAX_COMMENTS)
+        comments = _trim_strings(comments[-MAX_COMMENTS:])
+        if dropped:
+            comments = [{"note": f"{dropped} older comment(s) omitted"}] + comments
+    else:
+        comments = _trim_strings(comments)
+    return {**ticket, "comments": comments}
+
+
 async def _fetch_context(settings: dict, ticket_key: str, reference: str) -> dict:
     validate_settings(settings, require_llm=False)
     if not re.fullmatch(r"[A-Z][A-Z0-9_]*-\d+", ticket_key):
@@ -242,7 +272,7 @@ async def _fetch_context(settings: dict, ticket_key: str, reference: str) -> dic
                     pages.append(await call_read_tool(session, tools, "confluence_get_page", {
                         "page_id": identifier, "include_metadata": True, "convert_to_markdown": True,
                     }))
-                return {"ticket": ticket, "design_pages": pages, "ticket_key": ticket_key,
+                return {"ticket": compact_ticket(ticket), "design_pages": pages, "ticket_key": ticket_key,
                         "notes": "No linked design found; provide a page URL." if not pages else "",
                         "sources": [f"{wiki_url}/pages/{identifier}" for identifier in identifiers[:3]]}
 

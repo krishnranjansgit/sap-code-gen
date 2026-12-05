@@ -28,6 +28,15 @@ SETTINGS = {
 REPLY = "## Ticket Summary\nDemo\n## Classification\nABAP\n## Code\n```abap\n* Z_DEMO.clas.abap\nCLASS z_demo DEFINITION PUBLIC.\nENDCLASS.\n```\n## Notes\nNot activated."
 
 
+def setUpModule():
+    """Refuse to run with real settings loaded: they override the fake test settings,
+    call the live model, and a failing assertion could print a real credential."""
+    loaded = sorted(name for name in os.environ if name.startswith("SAP_CODEGEN_"))
+    if loaded:
+        raise RuntimeError("Unset the SAP_CODEGEN_* variables before running these tests "
+                           f"({len(loaded)} are set). Open a fresh terminal without sourcing the env file.")
+
+
 class SharedBackendTests(unittest.TestCase):
     def environment(self):
         return {"SAP_CODEGEN_SHARED_MODE": "true", **{
@@ -300,7 +309,12 @@ class DemoUITests(unittest.TestCase):
             self.finalize(app)
             self.assertFalse(app.button(key="generate").disabled)
             self.assertFalse(any(button.key == "publish" for button in app.button))
-            self.assertFalse(any(key.startswith("demo_") for key in app.session_state.filtered_state))
+            try:  # internal attribute, removed in newer Streamlit; the widget check below is version-independent
+                state_keys = list(app.session_state.filtered_state)
+            except (AttributeError, KeyError):
+                state_keys = []
+            self.assertFalse(any(str(key).startswith("demo_") for key in state_keys))
+            self.assertFalse(any(str(getattr(widget, "key", "")).startswith("demo_") for widget in app.text_input))
             self.assertNotIn(SETTINGS["demo_llm_token"], str(app))
             os.environ["SAP_CODEGEN_LLM_MODEL"] = "different-model"
             app.run()
@@ -487,6 +501,17 @@ class DemoUITests(unittest.TestCase):
             app.button(key="publish").click().run()
             self.assertFalse(app.exception)
             self.assertEqual(publish.call_args.kwargs["ticket"], "KAN-5")
+
+
+class ContextSizeTests(unittest.TestCase):
+    def test_old_published_comments_cannot_overflow_context(self):
+        ticket = {"key": "KAN-4", "description": "d",
+                  "comments": [{"body": "x" * 20000} for _ in range(10)]}
+        compact = backend.compact_ticket(ticket)
+        self.assertLess(len(json.dumps(compact)), 30000)
+        self.assertEqual(len(compact["comments"]), backend.MAX_COMMENTS + 1)
+        self.assertIn("omitted", compact["comments"][0]["note"])
+        self.assertEqual(backend.compact_ticket({"key": "A"}), {"key": "A"})
 
 
 if __name__ == "__main__":
